@@ -32,7 +32,13 @@ const uiConfigs = (tsx) => [
   {
     files: tsx,
     plugins: { 'forge-local': forgeLocal },
-    rules: { 'forge-local/ui-kit-label': 'error' },
+    rules: { 'forge-local/ui-kit-label': 'error', 'forge-local/busy-button': 'error' },
+  },
+  {
+    // createElement can build a form in a .ts file.
+    files: tsx.map((glob) => glob.replace(/\.tsx$/, '.{ts,tsx}')),
+    plugins: { 'forge-local': forgeLocal },
+    rules: { 'forge-local/uncontrolled-text-field': 'error' },
   },
 ];
 
