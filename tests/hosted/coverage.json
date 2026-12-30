@@ -1,0 +1,194 @@
+{
+  "schemaVersion": 1,
+  "features": [
+    {
+      "id": "FTZ-01",
+      "behavior": "A value entered in the work item view's inline editor of a UTC+05:30 context is stored as that instant and shows in the zone on the work item view, in History, in REST's rendered fields and in the CSV export",
+      "suite": "tests/hosted/fixed-timezone-field.features.spec.mjs",
+      "fixture": "Prepared marked field and fixture-space context; disposable Task in the owned fixture space",
+      "assertion": "Stored instant 14:00 UTC read through REST for 19:30 entered; the same string after a reload, in the History entry, in renderedFields and in the CSV column, for a viewer whose profile zone is not the field's",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": ["tests/zone.test.mjs", "tests/boundary.test.mjs"]
+    },
+    {
+      "id": "FTZ-02",
+      "behavior": "A context without a zone is UTC: the editor opens at the stored wall-clock time and a change is stored in UTC",
+      "suite": "tests/hosted/fixed-timezone-field.features.spec.mjs",
+      "fixture": "Prepared field with its context configuration removed; disposable Task with a REST-written value",
+      "assertion": "Editor shows the stored date and time and labels the zone UTC; the entered time is the stored instant and the rendering",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": ["tests/zone.test.mjs", "tests/boundary.test.mjs"]
+    },
+    {
+      "id": "FTZ-03",
+      "behavior": "Clear date and time empties the field",
+      "suite": "tests/hosted/fixed-timezone-field.features.spec.mjs",
+      "fixture": "Prepared field; disposable Task with a REST-written value",
+      "assertion": "REST value and rendering are null after Confirm",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": ["tests/zone.test.mjs"]
+    },
+    {
+      "id": "FTZ-04",
+      "behavior": "Changing a context's zone changes how existing values show, never the stored time; an invalid configuration (off the 15-minute grid, or an offset stored as text) shows as UTC",
+      "suite": "tests/hosted/fixed-timezone-field.features.spec.mjs",
+      "fixture": "Prepared field's context set to UTC-09:30, UTC+14:00, an off-grid offset and an offset stored as text; disposable Task with a REST-written value",
+      "assertion": "Work item view and renderedFields show the hand-derived wall clock for each zone, including a date change; the REST instant never changes",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": ["tests/zone.test.mjs"]
+    },
+    {
+      "id": "FTZ-05",
+      "behavior": "An administrator chooses the zone on the context's configuration screen",
+      "suite": "tests/hosted/fixed-timezone-field.features.spec.mjs",
+      "fixture": "Prepared field's fixture-space context",
+      "assertion": "The screen names where the zone shows, board cards included; Jira returns to the field's contexts page; the saved configuration read through REST is exactly { offsetMinutes: 345 }, and the screen shows it on reopening",
+      "cleanup": "none-needed",
+      "lowerLevelTests": ["tests/zone.test.mjs", "tests/ui-config.test.mjs"]
+    },
+    {
+      "id": "FTZ-06",
+      "behavior": "On Jira's Create form the editor resolves the zone from the chosen space and work type, and the value is saved with the new work item",
+      "suite": "tests/hosted/fixed-timezone-field.features.spec.mjs",
+      "fixture": "Prepared field in a UTC+05:30 context; a disposable Task, and a Task created through the Create form",
+      "assertion": "The editor labels the time UTC+05:30 before the work item exists; the created work item stores 14:00 UTC for 19:30 entered and renders it in the zone",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": ["tests/boundary.test.mjs"]
+    },
+    {
+      "id": "FTZ-07",
+      "behavior": "In a team-managed Software space the work item view's editor takes the zone of the context the space resolves to, and the value shows in it",
+      "suite": "tests/hosted/fixed-timezone-field.spaces.features.spec.mjs",
+      "fixture": "Prepared marked team-managed Software space (prepare-spaces.mjs) with the field on its Task layout; the field's global context; disposable property-marked Task",
+      "assertion": "The editor labels the time UTC-03:30; 10:00 on 2026-11-20 entered is stored as 13:30 UTC read through REST, and renders as the entered wall clock in UTC-03:30 on the work item view and in renderedFields",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": ["tests/zone.test.mjs", "tests/boundary.test.mjs"]
+    },
+    {
+      "id": "FTZ-08",
+      "behavior": "In a company-managed Business space the work item view's editor takes the zone of the context the space resolves to, and the value shows in it",
+      "suite": "tests/hosted/fixed-timezone-field.spaces.features.spec.mjs",
+      "fixture": "Prepared marked company-managed Business space (prepare-spaces.mjs) with the field on its Task layout; a context limited to the space; disposable property-marked Task",
+      "assertion": "The editor labels the time UTC+09:00; 09:00 on 2026-11-20 entered is stored as 00:00 UTC the same day read through REST, and renders as the entered wall clock in UTC+09:00 on the work item view and in renderedFields",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": ["tests/zone.test.mjs", "tests/boundary.test.mjs"]
+    },
+    {
+      "id": "FTZ-09",
+      "behavior": "In a team-managed Business space the work item view's editor takes the zone of the context the space resolves to, and the value shows in it",
+      "suite": "tests/hosted/fixed-timezone-field.spaces.features.spec.mjs",
+      "fixture": "Prepared marked team-managed Business space (prepare-spaces.mjs) with the field on its Task layout; the field's global context; disposable property-marked Task",
+      "assertion": "The editor labels the time UTC+05:45; 05:30 on 2026-11-21 entered is stored as 23:45 UTC on 2026-11-20 read through REST, and renders as the entered wall clock in UTC+05:45 on the work item view and in renderedFields",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": ["tests/zone.test.mjs", "tests/boundary.test.mjs"]
+    },
+    {
+      "id": "FTZ-10",
+      "behavior": "In a Jira Service Management (agent view) space the work item view's editor takes the zone of the context the space resolves to, and the value shows in it",
+      "suite": "tests/hosted/fixed-timezone-field.spaces.features.spec.mjs",
+      "fixture": "Prepared marked company-managed service space (prepare-spaces.mjs) with the field on its Task layout; a context limited to the space; disposable property-marked Task",
+      "assertion": "The editor labels the time UTC+01:00; 15:00 on 2026-11-20 entered is stored as 14:00 UTC read through REST, and renders as the entered wall clock in UTC+01:00 on the work item view and in renderedFields",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": ["tests/zone.test.mjs", "tests/boundary.test.mjs"]
+    },
+    {
+      "id": "FTZ-11",
+      "behavior": "On a transition screen the editor takes the space context's zone and the transition stores that instant",
+      "suite": "tests/hosted/fixed-timezone-field.surfaces.features.spec.mjs",
+      "fixture": "The main fixture space's marked workflow, workflow scheme and transition screen used only by that space (prepare-transition-board.mjs); disposable Task",
+      "assertion": "The transition dialog's editor labels the time UTC+05:30; 19:30 entered is stored as 14:00 UTC and the work item moves to Selected for Development",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": ["tests/boundary.test.mjs"]
+    },
+    {
+      "id": "FTZ-12",
+      "behavior": "Board cards show the field's value in the zone, for past and future values (measured Jira behavior; until late 2026-11 Jira drew a relative date there)",
+      "suite": "tests/hosted/fixed-timezone-field.surfaces.features.spec.mjs",
+      "fixture": "The main fixture space's board with the field among its card fields (prepare-transition-board.mjs); disposable Tasks with REST-written values on 2026-11-29 and 2026-12-05 at 12:00 UTC; context at UTC-09:30",
+      "assertion": "The cards show 2026-11-29 02:30 UTC-09:30 and 2026-12-05 02:30 UTC-09:30, and no relative wording (\"ago\", \"in 3 days\")",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": ["tests/zone.test.mjs"]
+    },
+    {
+      "id": "FTZ-13",
+      "behavior": "In the work item modal opened from the board the value shows in the zone and the editor stores the entered time",
+      "suite": "tests/hosted/fixed-timezone-field.surfaces.features.spec.mjs",
+      "fixture": "The main fixture space's board; disposable Task with a REST-written value; context at UTC+14:00",
+      "assertion": "The modal shows 2026-11-21 04:00 UTC+14:00 for 14:00 UTC; 10:15 on the 22nd entered is stored as 20:15 UTC on the 21st and shown in the zone",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": ["tests/zone.test.mjs", "tests/boundary.test.mjs"]
+    },
+    {
+      "id": "FTZ-14",
+      "behavior": "The List view and search show the field's column in the zone",
+      "suite": "tests/hosted/fixed-timezone-field.surfaces.features.spec.mjs",
+      "fixture": "The field as a column in the test account's List view and search column settings; disposable Task with a REST-written value; context at UTC-03:30",
+      "assertion": "The work item's cell shows 2026-11-19 22:30 UTC-03:30 for 02:00 UTC in both tables",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": ["tests/zone.test.mjs"]
+    },
+    {
+      "id": "FTZ-15",
+      "behavior": "Keyboard entry: Enter picks a typed date or time and doesn't save; Confirm stores what was typed",
+      "suite": "tests/hosted/fixed-timezone-field.features.spec.mjs",
+      "fixture": "Prepared field with its context configuration removed (UTC); two disposable Tasks, one with a REST-written value",
+      "assertion": "15:45 typed over 14:00 and Enter leaves the editor open with REST still at 14:00; Confirm stores 15:45 UTC. On the empty field 2026-11-21 and Enter, 08:30 and Enter leave REST empty; Confirm stores 2026-11-21 08:30 UTC",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": ["tests/editor-writes.test.mjs", "tests/ui-edit.test.mjs"]
+    },
+    {
+      "id": "FTZ-16",
+      "behavior": "Opening the editor and clicking away without a change closes it and writes nothing",
+      "suite": "tests/hosted/fixed-timezone-field.features.spec.mjs",
+      "fixture": "Prepared field in a UTC+05:30 context; disposable Task with 14:00 UTC written through REST",
+      "assertion": "The editor closes and the view shows 2026-11-20 19:30 UTC+05:30; REST still reads 14:00 UTC, and the work item's updated time and the field's changelog entries are unchanged",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": ["tests/editor-writes.test.mjs"]
+    },
+    {
+      "id": "FTZ-17",
+      "behavior": "A named timezone follows daylight saving: an administrator chooses New York on the configuration screen, a July value shows in daylight time, and a December value entered in the editor is stored and shown in standard time; Sydney's southern rule shows the same instant in its daylight time",
+      "suite": "tests/hosted/fixed-timezone-field.features.spec.mjs",
+      "fixture": "Prepared field's fixture-space context; disposable Task with a REST-written July value",
+      "assertion": "The picker offers Los Angeles as US Pacific, Denver as US Mountain except Arizona, Chicago as US Central and Helsinki as Eastern European Time; saved configuration exactly { zone: 'America/New_York' }; 14:00 UTC on 2026-07-20 renders 2026-07-20 10:00 New York (UTC-04:00); 09:00 entered on 2026-12-01 is stored 14:00 UTC and renders 2026-12-01 09:00 New York (UTC-05:00); with Sydney it renders 2026-12-02 01:00 Sydney (UTC+11:00)",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": [
+        "tests/zone-dst.test.mjs",
+        "tests/ui-edit.test.mjs",
+        "tests/ui-config.test.mjs"
+      ]
+    },
+    {
+      "id": "FTZ-18",
+      "behavior": "JQL compares and sorts the field by its stored instant, and reads a typed date-time in the searcher's own profile zone, not the field's",
+      "suite": "tests/hosted/fixed-timezone-field.features.spec.mjs",
+      "fixture": "Prepared field in a context whose zone is at least five hours from the searching account's; two disposable Tasks with REST-written values an hour before and after 2026-11-20 14:00 in the searcher's zone",
+      "assertion": "cf > \"2026-11-20 14:00\" returns only the later item (read in the field's zone it would return both); ORDER BY ASC and DESC give the instants' order",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": []
+    },
+    {
+      "id": "FTZ-19",
+      "behavior": "In the side panel of a work item opened from the List view (its modal switched to the sidebar) the value shows in the zone and the editor stores the entered time",
+      "suite": "tests/hosted/fixed-timezone-field.surfaces.features.spec.mjs",
+      "fixture": "Disposable Task with a REST-written value; context at UTC+05:45",
+      "assertion": "The modal opened from the List view, then the side panel, show 2026-11-20 19:45 UTC+05:45 for 14:00 UTC; 08:00 on the 21st entered in the panel is stored as 02:15 UTC and shown in the zone",
+      "cleanup": "journal-verified",
+      "lowerLevelTests": ["tests/zone.test.mjs", "tests/boundary.test.mjs"]
+    }
+  ],
+  "manualJourneys": [
+    {
+      "id": "FTZ-EMAIL",
+      "method": "manual-procedure",
+      "automated": false,
+      "fixture": "The persistent marked email-check work item (summary \"srcplugins acceptance fixed-timezone-field: email check\") in the main fixture space, whose context the script sets to UTC+05:30; created once by tests/hosted/email-check.mjs",
+      "procedure": "1. The owner watches the email-check work item from their own account (the agent adds no watchers). 2. The agent runs FIXED_TIMEZONE_PREPARE=1 node tests/hosted/email-check.mjs, which writes a new instant through REST and prints the string the email should show. 3. The owner confirms the notification email shows that string",
+      "assertion": "Jira's change notification for the field shows the printed string, for example \"2026-11-23 12:01 UTC+05:30\" for 06:31 UTC, not the reader's local time; the script itself checks the stored instant and REST's rendering",
+      "cleanup": "persistent by design: the work item stays for later checks; nothing else is written",
+      "result": "passed: the owner confirmed on 2026-11-24 that the change email shows the field's zone",
+      "lowerLevelTests": ["tests/zone.test.mjs"]
+    }
+  ],
+  "scriptedJourneys": []
+}

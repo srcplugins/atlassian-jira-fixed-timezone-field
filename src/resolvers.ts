@@ -14,11 +14,11 @@ export function registerResolvers({
 }: JiraDeps & { Resolver: typeof import('@forge/resolver').default; appContext(): AppLicense }) {
   const service = createService({ jira: createJira({ api, route }) });
   const resolver = new Resolver();
-  resolver.define('load', (request: ResolverRequest) =>
+  resolver.define('zone', (request: ResolverRequest) =>
     resolveSafely(
       () => {
         requireLicense(appContext());
-        return service.load(request?.context, request?.payload);
+        return service.zone(request?.context, request?.payload);
       },
       (error) => error instanceof UserError,
     ),
